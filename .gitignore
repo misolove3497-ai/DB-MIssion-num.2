@@ -1,0 +1,6 @@
+# 비밀번호가 들어갈 수 있는 파일은 올리지 않기
+도서관DB.code-workspace
+.vscode/settings.json
+.env
+*.env
+pgpass.conf

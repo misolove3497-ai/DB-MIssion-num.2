@@ -9,7 +9,7 @@
 | `시연_실행용.sql` | 정답 버전에서 잘못된 데이터가 막히는지 확인하는 쿼리 |
 | `도서관_해설.md` | 문제 ①~④와 보너스 해설, 외래키 체크리스트 |
 | `VS코드_실행방법.md` | VS Code + SQLTools로 실행하는 방법 |
-| `도서관DB.code-workspace` | VS Code 작업 영역 파일 (DB 연결 설정, 권장 확장 포함) |
+| `도서관DB.example.code-workspace` | VS Code 작업 영역 예시 파일. 복사해서 `도서관DB.code-workspace`로 이름을 바꾸고 비밀번호를 넣어 사용 (이 이름은 `.gitignore`에 등록돼 있어서 GitHub에 올라가지 않음) |
 
 ## 다루는 문제
 1. 외래키 누락: 없는 회원도 책을 빌릴 수 있음
