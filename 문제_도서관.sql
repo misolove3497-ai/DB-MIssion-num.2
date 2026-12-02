@@ -20,37 +20,37 @@ CREATE SCHEMA library_quiz;
 SET search_path TO library_quiz;
 
 
-CREATE TABLE 회원 (
+CREATE TABLE library_quiz.회원 (
     회원번호     SERIAL       PRIMARY KEY,
     이름         VARCHAR(50)  NOT NULL,
     연락처       VARCHAR(20)  NOT NULL,
     대출번호목록 VARCHAR(100)          -- 예: '1,2'
 );
 
-CREATE TABLE 저자 (
+CREATE TABLE library_quiz.저자 (
     저자번호   SERIAL      PRIMARY KEY,
     저자명     VARCHAR(50) NOT NULL
 );
 
-CREATE TABLE 도서 (
+CREATE TABLE library_quiz.도서 (
     도서번호   SERIAL       PRIMARY KEY,
     제목       VARCHAR(200) NOT NULL,
     출판년도   INT,
-    저자번호   INT          REFERENCES 저자(저자번호)
+    저자번호   INT          REFERENCES library_quiz.저자(저자번호)
 );
 
-CREATE TABLE 대출 (
+CREATE TABLE library_quiz.대출 (
     대출번호   SERIAL PRIMARY KEY,
     회원번호   INT    NOT NULL,
-    도서번호   INT    NOT NULL REFERENCES 도서(도서번호),
+    도서번호   INT    NOT NULL REFERENCES library_quiz.도서(도서번호),
     대출일     DATE   NOT NULL DEFAULT CURRENT_DATE,
     반납예정일 DATE   NOT NULL
 );
 
-CREATE TABLE 연체료납부 (
+CREATE TABLE library_quiz.연체료납부 (
     납부번호   SERIAL PRIMARY KEY,
     회원번호   INT    NOT NULL
-               REFERENCES 회원(회원번호) ON DELETE CASCADE,
+               REFERENCES library_quiz.회원(회원번호) ON DELETE CASCADE,
     대출번호   INT    NOT NULL,
     금액       INT    NOT NULL,
     납부일     DATE   NOT NULL DEFAULT CURRENT_DATE
@@ -61,26 +61,26 @@ CREATE TABLE 연체료납부 (
 --  샘플 데이터
 -- =====================================================================
 
-INSERT INTO 회원 (이름, 연락처, 대출번호목록) VALUES
+INSERT INTO library_quiz.회원 (이름, 연락처, 대출번호목록) VALUES
     ('박지민', '010-1111-2222', '1,2'),
     ('최수아', '010-3333-4444', '3');
 
-INSERT INTO 저자 (저자명) VALUES
+INSERT INTO library_quiz.저자 (저자명) VALUES
     ('한강'), ('김영하'), ('정세랑');
 
 -- 저자가 2명인 책(3번)은 저자 수만큼 따로 등록하는 수밖에 없음
-INSERT INTO 도서 (제목, 출판년도, 저자번호) VALUES
+INSERT INTO library_quiz.도서 (제목, 출판년도, 저자번호) VALUES
     ('소년이 온다', 2014, 1),
     ('작별인사',   2022, 2),
     ('우리가 함께 쓴 제주 이야기', 2023, 2),
     ('우리가 함께 쓴 제주 이야기', 2023, 3);
 
-INSERT INTO 대출 (회원번호, 도서번호, 반납예정일) VALUES
+INSERT INTO library_quiz.대출 (회원번호, 도서번호, 반납예정일) VALUES
     (1, 1, CURRENT_DATE + 14),
     (1, 3, CURRENT_DATE + 14),
     (2, 2, CURRENT_DATE + 14);
 
-INSERT INTO 연체료납부 (회원번호, 대출번호, 금액) VALUES
+INSERT INTO library_quiz.연체료납부 (회원번호, 대출번호, 금액) VALUES
     (1, 1, 1000),
     (1, 2, 500),
     (2, 3, 1500);
@@ -93,26 +93,26 @@ INSERT INTO 연체료납부 (회원번호, 대출번호, 금액) VALUES
 
 -- [①] 없는 회원 999번이 책을 빌림 → 에러 없이 들어감
 -- SET search_path TO library_quiz;
--- INSERT INTO 대출 (회원번호, 도서번호, 반납예정일) VALUES (999, 1, CURRENT_DATE + 14);
--- SELECT 대출번호, 회원번호, 도서번호 FROM 대출 WHERE 회원번호 = 999;
+-- INSERT INTO library_quiz.대출 (회원번호, 도서번호, 반납예정일) VALUES (999, 1, CURRENT_DATE + 14);
+-- SELECT 대출번호, 회원번호, 도서번호 FROM library_quiz.대출 WHERE 회원번호 = 999;
 
 -- [②] "3번 대출을 한 회원은?" → 문자열 검색이라 '3'이 들어간 '13', '23'도 걸림
 -- SET search_path TO library_quiz;
--- UPDATE 회원 SET 대출번호목록 = '13' WHERE 회원번호 = 1;
--- SELECT 이름, 대출번호목록 FROM 회원 WHERE 대출번호목록 LIKE '%3%';
+-- UPDATE library_quiz.회원 SET 대출번호목록 = '13' WHERE 회원번호 = 1;
+-- SELECT 이름, 대출번호목록 FROM library_quiz.회원 WHERE 대출번호목록 LIKE '%3%';
 --   → 박지민('13')과 최수아('3')가 둘 다 나옴
 
 -- [③] 책 목록을 보면 같은 책이 2번 나옴 / 책 권수도 틀림
 -- SET search_path TO library_quiz;
--- SELECT 도서번호, 제목, 저자번호 FROM 도서 ORDER BY 도서번호;
--- SELECT COUNT(*) AS 책_권수 FROM 도서;   -- 실제로는 3권인데 4가 나옴
+-- SELECT 도서번호, 제목, 저자번호 FROM library_quiz.도서 ORDER BY 도서번호;
+-- SELECT COUNT(*) AS 책_권수 FROM library_quiz.도서;   -- 실제로는 3권인데 4가 나옴
 
 -- [④] 회원 1번 삭제 → 연체료 기록이 같이 사라지고, 대출 기록은 주인 없이 남음
 -- SET search_path TO library_quiz;
--- DELETE FROM 회원 WHERE 회원번호 = 1;
--- SELECT * FROM 연체료납부;   -- 박지민이 낸 1000원, 500원 기록이 없어짐
--- SELECT * FROM 대출;         -- 회원번호 1인 대출은 그대로 남아 있음 (고아 데이터)
+-- DELETE FROM library_quiz.회원 WHERE 회원번호 = 1;
+-- SELECT * FROM library_quiz.연체료납부;   -- 박지민이 낸 1000원, 500원 기록이 없어짐
+-- SELECT * FROM library_quiz.대출;         -- 회원번호 1인 대출은 그대로 남아 있음 (고아 데이터)
 
 -- [보너스] 없는 대출 777번에 대한 연체료 납부 → 에러 없이 들어감
 -- SET search_path TO library_quiz;
--- INSERT INTO 연체료납부 (회원번호, 대출번호, 금액) VALUES (2, 777, 3000);
+-- INSERT INTO library_quiz.연체료납부 (회원번호, 대출번호, 금액) VALUES (2, 777, 3000);
